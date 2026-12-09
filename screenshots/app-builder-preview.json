@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "ChordPiano",
+      "hasCanvas": false,
+      "bodyTextLen": 196,
+      "bodyTextHash": "147c5996a28e999409f5ab243828fb08e70498465eed56572c6a325f72bc9d3d",
+      "bodyTextPrefix": "ChordPiano Ketuk tuts untuk menyalakan piano 0 Piano Memory Chor",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "ChordPiano",
+      "hasCanvas": false,
+      "bodyTextLen": 323,
+      "bodyTextHash": "0cf5e6cc1ef360393083e102f32e1bd4c70a06cd555d9327eab73e9fb367281c",
+      "bodyTextPrefix": "ChordPiano Ketuk tuts untuk menyalakan piano 0 C Major Piano Mem",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}

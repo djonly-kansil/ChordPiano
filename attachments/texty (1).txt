@@ -1,0 +1,796 @@
+﻿BUILD APLIKASI ANDROID: CHORDPIANO
+
+Bertindaklah sebagai Senior Android App Developer, Music Theory Specialist, Audio Engineer, dan UI/UX Designer.
+
+Saya ingin membangun aplikasi Android bernama ChordPiano, yaitu aplikasi piano digital sekaligus alat bantu mempelajari, menghafal, mencari, menyimpan, dan memainkan chord musik.
+
+Jangan hanya membuat prototype atau tampilan visual. Bangun aplikasi yang benar-benar berfungsi, memiliki logika musik yang akurat, audio piano nyata menggunakan SoundFont SF2, penyimpanan lokal, serta dapat dikompilasi menjadi APK Android melalui GitHub Actions.
+
+Aplikasi harus mobile-first, terutama untuk smartphone Android.
+
+1. TEKNOLOGI DAN ARSITEKTUR
+
+Gunakan teknologi berikut:
+
+- Frontend: React + TypeScript.
+- Build frontend: Vite.
+- UI: Tailwind CSS atau sistem styling yang konsisten.
+- Android wrapper: Capacitor.
+- Audio engine: SpessaSynth / spessasynth_lib atau library SF2 browser yang stabil dan kompatibel.
+- Audio processing: Web Audio API.
+- SoundFont: SF2 piano-only yang memiliki izin distribusi ulang.
+- Database chord: JSON berbasis rumus interval musik.
+- Penyimpanan profil: IndexedDB.
+- Pengaturan UI: localStorage.
+- Native build: Gradle.
+- CI/CD: GitHub Actions.
+
+Ketentuan arsitektur:
+
+1. Aplikasi harus dapat berfungsi sepenuhnya secara offline setelah diinstal.
+2. Jangan membutuhkan login, akun pengguna, backend, atau database online.
+3. Semua profil, pemetaan chord, dan pengaturan pengguna disimpan di perangkat.
+4. Semua aset penting, termasuk SoundFont, harus tersedia secara lokal di dalam APK.
+5. Jangan bergantung pada CDN atau URL eksternal ketika aplikasi sedang digunakan.
+6. Buat struktur kode modular agar fitur audio, keyboard, chord database, dan UI mudah dikembangkan terpisah.
+7. Gunakan versi Capacitor dan dependency yang saling kompatibel dan stabil.
+8. Pertahankan kompatibilitas dengan Android 8 ke atas jika memungkinkan.
+
+Nama aplikasi: ChordPiano.
+
+Package ID awal: app.chordpiano.mobile.
+
+Nama, package ID, versi aplikasi, dan ikon harus mudah diubah.
+
+2. KONSEP DESAIN UI/UX
+
+Buat antarmuka aplikasi musik yang modern, profesional, bersih, dan nyaman digunakan pada layar HP.
+
+Gunakan desain:
+
+- Dark theme sebagai tema awal.
+- Aksen warna biru untuk aktivitas atau pilihan yang sedang aktif.
+- Kontras tinggi agar tuts piano mudah terlihat.
+- Animasi halus tetapi tidak berlebihan.
+- Tombol berukuran nyaman untuk disentuh.
+- Layout responsif untuk berbagai ukuran layar Android.
+- Sediakan pilihan Light Theme dan Dark Theme.
+
+Jangan membuat tampilan seperti dashboard website biasa.
+
+Aplikasi harus terasa seperti aplikasi piano digital sungguhan.
+
+Struktur tampilan utama
+
+Gunakan layout B: Keyboard + Panel Informasi.
+
+Susunan layar dari atas ke bawah:
+
+1. Header aplikasi dan pemilihan profil aktif.
+2. Navigasi empat mode.
+3. Panel informasi yang berubah sesuai mode.
+4. Panel kontrol oktaf.
+5. Keyboard piano yang berada di bagian bawah layar.
+
+Keyboard harus tetap mudah dijangkau ketika pengguna menggunakan HP dengan satu tangan.
+
+Panel informasi dapat menyesuaikan tinggi dan dapat digulir tanpa mengganggu keyboard.
+
+3. EMPAT MODE UTAMA
+
+Buat empat mode utama:
+
+1. Normal Piano.
+2. Memory Chord.
+3. Chord Mode.
+4. Free / Chord Explorer.
+
+Pengguna dapat berpindah mode dengan mudah.
+
+Mode aktif harus terlihat jelas.
+
+---
+
+4. MODE NORMAL PIANO
+
+Fungsi: piano digital biasa.
+
+Ketentuan:
+
+- Menampilkan keyboard piano dari C1 sampai B7.
+- Mendukung perpindahan oktaf melalui swipe horizontal.
+- Sediakan tombol Previous Octave dan Next Octave.
+- Pengguna dapat memilih oktaf langsung.
+- Tampilkan nama nada pada tuts.
+- Tuts putih dan hitam harus memiliki posisi visual piano yang benar.
+- Tuts hitam harus berada di antara tuts putih sesuai susunan piano sebenarnya.
+- Tuts harus responsif ketika disentuh.
+- Mendukung multi-touch dan polyphonic playback.
+- Beberapa nada dapat berbunyi bersamaan.
+- Nada berhenti ketika tuts dilepas dengan release envelope yang natural.
+
+Gunakan penamaan nada berbasis MIDI yang konsisten:
+
+- C4 = MIDI note 60.
+- A4 = 440 Hz.
+- C#4 / Db4 untuk tuts hitam.
+- Gunakan tuning standar 440 Hz.
+
+Jangan membuat keyboard hanya berupa tujuh tombol putih berbentuk kotak. Buat komponen piano yang benar dengan tuts hitam bertumpuk di atas posisi tuts putih.
+
+Gunakan Pointer Events atau mekanisme input sentuh yang sesuai agar respons tuts baik pada Android.
+
+5. MODE MEMORY CHORD
+
+Ini merupakan fitur inti aplikasi.
+
+Tujuannya adalah membantu pengguna menghafal dan mengatur chord yang akan dimainkan menggunakan satu tuts.
+
+A. Sistem pemilihan key
+
+Sediakan pilihan:
+
+- C Major
+- C Minor
+- C# Major
+- C# Minor
+- D Major
+- D Minor
+- Dan seterusnya sampai seluruh 12 nada dasar.
+
+Setiap key memiliki daftar chord sesuai tangga nadanya.
+
+Untuk Major Scale, gunakan susunan:
+
+I – ii – iii – IV – V – vi – vii°.
+
+Contoh C Major:
+
+Tingkat| Chord
+I| C Major
+ii| D Minor
+iii| E Minor
+IV| F Major
+V| G Major
+vi| A Minor
+vii°| B Diminished
+
+Untuk Natural Minor, gunakan susunan diatonis yang benar.
+
+Sediakan juga pilihan Triad dan Seventh Chords untuk menghasilkan pemetaan otomatis.
+
+B. Chord Library
+
+Buat database chord internasional berbasis rumus interval.
+
+Minimal mendukung kategori:
+
+Major, Minor, Diminished, Augmented, Sus2, Sus4, Major 7, Minor 7, Dominant 7, Diminished 7, Half Diminished, Minor Major 7, Sixth, Minor Sixth, Add9, 9, Major 9, Minor 9, 11, 13, dan variasi umum lainnya.
+
+Setiap chord memiliki:
+
+- Nama chord.
+- Root note.
+- Rumus interval.
+- Daftar nada penyusun.
+- Kategori chord.
+- Voicing yang dipilih.
+- Inversion.
+
+Contoh:
+
+C Major = 1, 3, 5 = C, E, G.
+
+C Minor = 1, b3, 5 = C, Eb, G.
+
+Cmaj7 = 1, 3, 5, 7 = C, E, G, B.
+
+C7 = 1, 3, 5, b7 = C, E, G, Bb.
+
+Gunakan sistem transposisi otomatis sehingga seluruh tipe chord tersedia dalam 12 root notes tanpa perlu membuat data terpisah secara manual.
+
+Jangan mengklaim mendukung semua chord yang mungkin ada. Buat database dasar yang komprehensif dan mudah diperluas.
+
+C. Automatic Mapping
+
+Ketika pengguna memilih C Major, aplikasi dapat membuat pemetaan otomatis:
+
+C4 = C Major.
+
+D4 = D Minor.
+
+E4 = E Minor.
+
+F4 = F Major.
+
+G4 = G Major.
+
+A4 = A Minor.
+
+B4 = B Diminished.
+
+Sediakan tombol:
+
+- Generate Automatic Mapping.
+- Generate for Current Octave.
+- Copy Mapping to Another Octave.
+- Reset Current Octave.
+
+Pemetaan otomatis hanya mengubah oktaf yang dipilih kecuali pengguna secara eksplisit memilih menyalinnya ke oktaf lain.
+
+D. Manual Mapping
+
+Pengguna bebas mengatur chord pada tuts tertentu.
+
+Alur:
+
+1. Pilih chord dari Chord Library.
+2. Tekan tombol Preview untuk mendengarkan chord.
+3. Pilih tuts target pada keyboard.
+4. Chord disimpan pada tuts tersebut.
+5. Tampilkan status Manual.
+
+Contoh:
+
+C4 = C Major.
+
+D4 = D Minor.
+
+E4 = E Major.
+
+F4 = F Major.
+
+C5 = C Minor.
+
+D5 = D Major.
+
+C4 dan C5 wajib memiliki pemetaan terpisah.
+
+Jangan pernah menyatukan pemetaan hanya berdasarkan nama nada. Gunakan nomor MIDI absolut sebagai identitas tuts.
+
+E. Status Mapping
+
+Bedakan dua status:
+
+- AUTO: berasal dari pemetaan otomatis.
+- MANUAL: sudah diubah atau ditentukan pengguna.
+
+Ketika pengguna mengubah mapping otomatis, ubah statusnya menjadi Manual.
+
+Setiap mapping dapat diedit, diganti, dihapus, dan di-preview.
+
+6. MODE CHORD
+
+Ini adalah mode bermain chord dengan satu tuts.
+
+Fungsi utama:
+
+Pengguna hanya menekan satu tuts piano dan aplikasi memainkan chord yang sudah dipetakan melalui Memory Chord.
+
+Contoh:
+
+Jika C4 dipetakan sebagai C Major:
+
+Tekan C4 → suara C, E, G dimainkan bersamaan.
+
+Jika D4 dipetakan sebagai D Minor:
+
+Tekan D4 → suara D, F, A dimainkan bersamaan.
+
+Tampilkan informasi chord di panel atas.
+
+Contoh informasi:
+
+C Major
+
+Notes: C – E – G
+
+Trigger: C4
+
+Voicing: Root Position.
+
+Tambahkan notifikasi kecil ketika chord berubah, tetapi informasi chord terakhir tetap tampil di panel.
+
+Sistem BLOCK
+
+Perilaku multi-tuts dalam Chord Mode adalah BLOCK.
+
+Ketentuannya:
+
+- Hanya satu tuts pemicu yang boleh aktif dalam satu waktu.
+- Tuts pertama yang ditekan menjadi pemicu aktif.
+- Tuts kedua dan seterusnya diabaikan selama tuts pertama masih ditekan.
+- Setelah tuts pertama dilepas, pengguna dapat menekan tuts berikutnya.
+- Chord harus berhenti dengan release envelope natural ketika tuts pemicu dilepas.
+- Jangan membuat chord bertumpuk akibat input multi-touch.
+
+Jika tuts belum memiliki mapping, tampilkan pemberitahuan bahwa tuts tersebut belum dikonfigurasi.
+
+7. SISTEM VOICING DAN INVERSION
+
+Sediakan pemilihan voicing secara manual.
+
+Untuk chord triad:
+
+1. Root Position.
+2. First Inversion.
+3. Second Inversion.
+
+Contoh C Major:
+
+Root Position: C – E – G.
+
+First Inversion: E – G – C.
+
+Second Inversion: G – C – E.
+
+Untuk chord Seventh, dukung inversion sesuai jumlah nada chord.
+
+Buat sistem pengaturan register atau oktaf nada agar pengguna dapat mengatur penyebaran nada.
+
+Contoh:
+
+C4 – E4 – G4.
+
+E4 – G4 – C5.
+
+G4 – C5 – E5.
+
+Voicing disimpan secara independen pada setiap mapping.
+
+Jangan menganggap inversion hanya sebagai perubahan urutan tampilan. Urutan nada dan register MIDI yang dihasilkan harus benar-benar berubah.
+
+8. MODE FREE / CHORD EXPLORER
+
+Mode ini digunakan untuk mencari seluruh chord yang memiliki hubungan dengan nada tertentu.
+
+Ketentuan:
+
+- Menekan tuts tidak menghasilkan suara.
+- Semua tombol piano tetap bisa ditekan.
+- Ketika pengguna menekan C4, aplikasi menampilkan informasi tentang nada C.
+- Berlaku juga untuk tuts hitam.
+
+Buat dua kategori hasil:
+
+A. Chord dengan Root Note yang Sama
+
+Contoh saat C dipilih:
+
+C Major, C Minor, C7, Cmaj7, Cm7, C9, Cmaj9, Cadd9, Csus2, Csus4, Cdim, Caug, C6, dan sebagainya.
+
+B. Chord yang Mengandung Nada Terpilih
+
+Contoh saat C dipilih:
+
+F Major = F, A, C.
+
+A Minor = A, C, E.
+
+Diminished dan extended chords lain yang memiliki nada C di dalam susunannya.
+
+Gunakan database rumus interval untuk mencari chord secara akurat.
+
+Tampilkan:
+
+- Nama chord.
+- Not penyusun chord.
+- Rumus interval.
+- Kategori chord.
+
+Sediakan pencarian dan filter agar daftar chord yang banyak tetap mudah digunakan.
+
+Pastikan Free Mode benar-benar tidak memutar suara ketika tuts disentuh.
+
+9. SISTEM PROFIL
+
+Buat fitur profil Memory Chord.
+
+Tujuannya agar pengguna dapat menyimpan beberapa konfigurasi mapping.
+
+Contoh:
+
+- C Major.
+- G Major.
+- D Major.
+- A Minor.
+- Lagu Favorit.
+- Custom Profile.
+
+Setiap profil memiliki:
+
+- Nama profil.
+- Key dasar.
+- Tipe tangga nada.
+- Mapping seluruh oktaf.
+- Status Auto atau Manual.
+- Voicing masing-masing tuts.
+- Waktu terakhir diubah.
+
+Sediakan:
+
+- Create Profile.
+- Rename Profile.
+- Duplicate Profile.
+- Delete Profile.
+- Switch Active Profile.
+
+Semua profil disimpan secara lokal.
+
+Ketika aplikasi ditutup dan dibuka kembali, profil dan konfigurasi harus tetap tersedia.
+
+Tambahkan fitur Export Profile dan Import Profile menggunakan JSON agar pengguna dapat mencadangkan konfigurasi.
+
+10. MESIN AUDIO PIANO
+
+Gunakan SoundFont SF2 khusus instrumen Acoustic Piano.
+
+Pilihan teknologi utama: SpessaSynth / spessasynth_lib.
+
+Jangan menggunakan oscillator sederhana sebagai pengganti suara piano.
+
+Jangan menggunakan suara beep atau suara sintetis sebagai hasil akhir.
+
+Ketentuan audio:
+
+1. Membaca file SF2.
+2. Memainkan program/preset Acoustic Piano yang tersedia dalam SoundFont.
+3. Mendukung Note On dan Note Off.
+4. Mendukung chord dengan beberapa nada bersamaan.
+5. Menggunakan release envelope.
+6. Memiliki volume master.
+7. Memiliki kontrol sustain jika memungkinkan.
+8. Audio harus responsif pada penekanan tuts.
+9. Hindari kebocoran audio setelah tuts dilepas.
+10. Meminimalkan latensi pada Android.
+
+Gunakan audio loading melalui interaksi pertama pengguna agar kompatibel dengan kebijakan audio browser Android.
+
+SoundFont asset
+
+Simpan SoundFont secara lokal di:
+
+public/soundfonts/piano.sf2
+
+Prioritaskan file piano-only yang relatif kecil.
+
+Usahakan ukuran file tetap ringan, idealnya di bawah 30 MB apabila kualitasnya memadai.
+
+Sumber SoundFont wajib mempunyai lisensi yang secara eksplisit mengizinkan penggunaan dan distribusi ulang bersama aplikasi.
+
+Sertakan pemberitahuan lisensi dan sumber SoundFont di dalam proyek.
+
+Jangan mengunduh sampel piano berhak cipta tanpa izin.
+
+Jangan menggunakan SoundFont online saat aplikasi sedang berjalan.
+
+Jika tidak dapat memperoleh file SoundFont yang lisensinya jelas, jangan berpura-pura audio sudah selesai. Siapkan loader, path aset, dokumentasi penempatan file, dan indikator kesalahan SoundFont. Jelaskan secara eksplisit bahwa aset masih perlu ditambahkan.
+
+11. LAYOUT KEYBOARD DAN INFORMASI
+
+Keyboard harus menjadi komponen reusable pada seluruh mode.
+
+Tampilkan area keyboard di bagian bawah layar.
+
+Panel atas berubah sesuai mode.
+
+Pada Normal Mode:
+Tampilkan nama nada yang sedang dimainkan.
+
+Pada Memory Mode:
+Tampilkan key aktif, chord library, dan informasi mapping.
+
+Pada Chord Mode:
+Tampilkan nama chord terakhir, root note, notes, dan voicing.
+
+Pada Free Mode:
+Tampilkan nada yang dipilih beserta daftar chord terkait.
+
+Gunakan horizontal scrolling yang halus.
+
+Jaga ukuran tuts tetap nyaman untuk sentuhan jari.
+
+Tuts hitam harus bisa disentuh secara independen tanpa tertutup event tuts putih.
+
+12. SISTEM PENYIMPANAN DAN BACKUP
+
+Gunakan IndexedDB untuk menyimpan:
+
+- Profil.
+- Mapping chord.
+- Voicing.
+- Key aktif.
+- Pengaturan oktaf.
+- Pengaturan pengguna.
+- Preferensi tema.
+
+Buat database terstruktur dan memiliki versi skema.
+
+Ketika aplikasi diperbarui, jangan sampai konfigurasi pengguna hilang akibat perubahan database.
+
+Buat tombol backup dan restore menggunakan JSON.
+
+Jangan membuat login hanya untuk menyimpan data.
+
+13. AUDIO DAN KINERJA ANDROID
+
+Aplikasi harus dioptimalkan untuk smartphone Android.
+
+Prioritaskan:
+
+- Respons cepat.
+- Penggunaan RAM terkendali.
+- Tidak mudah crash.
+- Tidak terjadi suara tertinggal setelah input.
+- Tidak ada suara ganda yang tidak disengaja.
+- UI tidak patah saat keyboard digeser.
+- Audio tetap bisa digunakan tanpa koneksi internet.
+- Tidak menggunakan permission yang tidak diperlukan.
+
+Pastikan WebView dan Capacitor dapat mengakses SoundFont dari aset lokal APK.
+
+Tangani loading, audio initialization, dan error dengan benar.
+
+14. FITUR TAMBAHAN
+
+Tambahkan fitur pendukung berikut:
+
+1. Favorite Chord untuk menyimpan chord yang sering digunakan.
+2. Search Chord untuk mencari nama chord.
+3. Chord Preview sebelum menyimpan mapping.
+4. Chord Diagram yang menampilkan not penyusun chord.
+5. Pengaturan volume master.
+6. Pengaturan tampilan Sharp / Flat untuk penamaan accidental.
+7. Pilihan tema terang dan gelap.
+8. Tombol reset mapping dengan konfirmasi.
+9. Informasi versi aplikasi.
+
+Jangan membuat fitur yang tidak berkaitan dengan piano dan chord sehingga aplikasi menjadi terlalu berat.
+
+15. GITHUB ACTIONS: BUILD APK ANDROID
+
+INI BAGIAN WAJIB.
+
+Saya tidak ingin hanya mendapatkan source code website.
+
+Saya ingin setiap perubahan aplikasi yang disinkronkan ke GitHub dapat memicu proses build APK Android melalui GitHub Actions.
+
+Gunakan Capacitor untuk membuat proyek Android native yang sesungguhnya.
+
+Buat file:
+
+.github/workflows/android-apk.yml
+
+Workflow harus:
+
+1. Berjalan otomatis ketika ada push ke repository.
+2. Mendukung manual trigger melalui workflow_dispatch.
+3. Menggunakan GitHub-hosted runner Ubuntu.
+4. Checkout source code.
+5. Menginstal Node.js versi yang kompatibel.
+6. Menginstal Java JDK yang kompatibel dengan Android Gradle Plugin.
+7. Menginstal atau menyiapkan Android SDK yang diperlukan.
+8. Menginstal dependency menggunakan npm ci.
+9. Menjalankan pemeriksaan dan production build frontend.
+10. Menjalankan Capacitor sync untuk Android.
+11. Menjalankan Gradle build.
+12. Menghasilkan APK debug.
+13. Mengunggah APK sebagai GitHub Actions Artifact.
+
+Gunakan versi stabil dan kompatibel dari GitHub Actions.
+
+Gunakan action resmi yang sesuai, seperti:
+
+- actions/checkout.
+- actions/setup-node.
+- actions/setup-java.
+- actions/upload-artifact.
+
+Jangan menggunakan action yang sudah deprecated.
+
+Gunakan Java 21 apabila kompatibel dengan versi Android Gradle Plugin yang digunakan.
+
+Pastikan Android SDK platform dan build-tools yang dibutuhkan tersedia di runner.
+
+Perintah proses build
+
+Urutan proses wajib setara dengan:
+
+- npm ci
+- npm run build
+- npx cap sync android
+- Menjalankan Gradle assembleDebug.
+
+Pastikan Android native project benar-benar tersedia dalam repository dan dapat dibangun oleh GitHub Actions.
+
+Jangan hanya membuat workflow yang mengandalkan folder android yang tidak ada.
+
+Simpan Android project beserta Gradle Wrapper di GitHub.
+
+Pastikan file android/ tidak masuk ke .gitignore.
+
+Pastikan package-lock.json tersedia dan konsisten.
+
+Output APK
+
+File APK harus berasal dari:
+
+android/app/build/outputs/apk/debug/
+
+Gunakan actions/upload-artifact dengan nama:
+
+ChordPiano-debug-APK
+
+Gunakan path APK yang benar dan aktifkan if-no-files-found: error.
+
+Atur retention artifact sekitar 14 hari.
+
+Ketika workflow selesai dengan status sukses, saya harus dapat membuka GitHub:
+
+Repository → Actions → Build Android APK → Artifacts.
+
+Dari sana saya dapat mengunduh APK dan menginstalnya di HP Android.
+
+Jangan hanya menghasilkan file web build atau PWA.
+
+Target utama adalah APK Android yang benar-benar dapat diinstal.
+
+Release build
+
+Siapkan struktur agar kelak dapat menghasilkan signed release APK.
+
+Jangan menaruh keystore, password, alias, atau private key ke source code.
+
+Gunakan GitHub Secrets ketika signed release build nantinya diaktifkan.
+
+Untuk tahap awal, debug APK yang dapat diinstal sudah wajib berhasil.
+
+16. TESTING DAN VALIDASI
+
+Buat pengujian untuk logika penting.
+
+Minimal uji:
+
+1. Transposisi chord Major.
+2. Transposisi chord Minor.
+3. Major 7 dan Minor 7.
+4. Diminished.
+5. Rumus interval.
+6. Root Position.
+7. First Inversion.
+8. Second Inversion.
+9. Mapping C4 dan C5 yang independen.
+10. Auto mapping C Major.
+11. Auto mapping G Major.
+12. Mapping Manual.
+13. Penyimpanan dan pemuatan profil.
+14. Block behavior Chord Mode.
+15. Free Mode tidak memproduksi suara.
+16. Normal Mode mendukung beberapa nada bersamaan.
+
+Pastikan tidak ada kesalahan TypeScript dan production build berhasil.
+
+Jangan menyatakan sebuah fitur sudah berfungsi apabila baru berupa UI tanpa implementasi logika.
+
+17. STRUKTUR PROYEK
+
+Gunakan struktur modular yang mudah dikembangkan.
+
+Pisahkan:
+
+- Components.
+- Piano Keyboard.
+- Audio Engine.
+- SoundFont Loader.
+- Chord Database.
+- Chord Formula Engine.
+- Chord Transposition.
+- Chord Voicing.
+- Memory Mapping.
+- Profile Manager.
+- Free Chord Explorer.
+- Storage.
+- Settings.
+- Tests.
+- Android Native Project.
+- GitHub Actions Workflow.
+
+Buat README.md yang menjelaskan:
+
+- Tujuan aplikasi.
+- Teknologi yang digunakan.
+- Cara menjalankan preview.
+- Cara menghubungkan grock dengan GitHub.
+- Cara build APK melalui GitHub Actions.
+- Lokasi artifact APK.
+- Cara menambahkan SoundFont jika aset belum tersedia.
+- Lisensi dependency dan SoundFont.
+
+18. PRIORITAS PENGERJAAN
+
+Kerjakan secara bertahap dan jangan mengorbankan fungsi demi tampilan.
+
+Urutan prioritas:
+
+TAHAP 1:
+Bangun struktur aplikasi, navigasi, dan desain keyboard piano yang benar.
+
+TAHAP 2:
+Implementasikan database chord, rumus interval, dan sistem transposisi.
+
+TAHAP 3:
+Implementasikan Memory Chord, Auto Mapping, Manual Mapping, dan profil.
+
+TAHAP 4:
+Implementasikan Chord Mode, Block behavior, dan voicing.
+
+TAHAP 5:
+Implementasikan Free Mode / Chord Explorer.
+
+TAHAP 6:
+Integrasikan SoundFont SF2 dan Audio Engine.
+
+TAHAP 7:
+Implementasikan penyimpanan lokal dan backup.
+
+TAHAP 8:
+Integrasikan Capacitor Android.
+
+TAHAP 9:
+Buat GitHub Actions workflow dan pastikan build debug APK berjalan.
+
+Jangan berhenti setelah membuat desain UI.
+
+Jangan membuat tombol yang tidak mempunyai fungsi.
+
+Jangan menggunakan data chord palsu atau mapping yang hanya berdasarkan teks.
+
+19. KRITERIA SELESAI
+
+Proyek dinyatakan selesai untuk versi awal apabila:
+
+Empat mode utama dapat digunakan.
+
+Keyboard piano berfungsi.
+
+Suara berasal dari SoundFont SF2.
+
+Mapping chord otomatis bekerja.
+
+Mapping manual bekerja.
+
+C4 dan C5 memiliki mapping independen.
+
+Chord Mode memainkan chord yang benar.
+
+Block behavior berfungsi.
+
+Inversion berfungsi.
+
+Free Mode dapat menemukan chord berdasarkan root note dan nada penyusunnya.
+
+Profil dapat disimpan dan dibuka kembali.
+
+Aplikasi dapat berjalan offline.
+
+Proyek Android Capacitor tersedia dalam repository.
+
+GitHub Actions dapat menghasilkan APK debug.
+
+APK tersedia untuk diunduh dari Actions Artifact.
+
+Jika ada fitur yang belum dapat diselesaikan karena keterbatasan aset, dependency, atau lingkungan build, jangan menyembunyikannya. Jelaskan secara spesifik bagian yang belum selesai.
+
+INSTRUKSI AKHIR
+
+Mulailah dengan memeriksa struktur proyek grock yang tersedia.
+
+Buat rencana implementasi, lalu langsung kerjakan proyek secara bertahap.
+
+Jangan hanya menjawab dengan penjelasan atau rencana.
+
+Jangan hanya menghasilkan gambar desain atau prototype.
+
+Saya membutuhkan aplikasi ChordPiano yang benar-benar berfungsi dan source code-nya tersimpan serta tersinkronisasi dengan GitHub agar GitHub Actions dapat membangun APK Android.
+
+Utamakan akurasi teori musik, pengalaman penggunaan di HP Android, kualitas suara piano, dan kestabilan aplikasi

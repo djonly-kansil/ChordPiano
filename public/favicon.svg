@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="ChordPiano">
+  <rect width="32" height="32" rx="8" fill="#0E1218"/>
+  <g transform="translate(4 7)">
+    <rect width="7" height="18" rx="1.2" fill="#F4EFE6"/>
+    <rect x="8.5" width="7" height="18" rx="1.2" fill="#F4EFE6"/>
+    <rect x="17" width="7" height="18" rx="1.2" fill="#F4EFE6"/>
+    <rect x="5" width="4" height="10" rx="0.8" fill="#14181F"/>
+    <rect x="13.5" width="4" height="10" rx="0.8" fill="#3B82F6"/>
+  </g>
+</svg>

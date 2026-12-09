@@ -1,0 +1,11 @@
+{
+  "appId": "app.chordpiano.mobile",
+  "appName": "ChordPiano",
+  "webDir": "dist-capacitor",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
